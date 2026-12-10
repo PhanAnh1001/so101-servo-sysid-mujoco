@@ -5,3 +5,5 @@ __pycache__/
 data/
 pip-cache/
 pyuser/
+.pip-cache/
+.pyuser/
