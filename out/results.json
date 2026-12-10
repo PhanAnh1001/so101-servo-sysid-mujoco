@@ -1,0 +1,132 @@
+{
+ "dataset": "lerobot/svla_so101_pickplace@f641879e22172be7e8161d5e6c1503c2d2feb657",
+ "units": "LeRobot normalised (-100..100, gripper 0..100)",
+ "train_episodes": [
+  0,
+  34
+ ],
+ "test_episodes": [
+  35,
+  49
+ ],
+ "test_frames": 3996,
+ "default_actuator": {
+  "delay_frames": 0,
+  "kp": 100.0,
+  "damping": 20.0,
+  "frictionloss": 0.0,
+  "deadband": 0.0,
+  "offset": 0.0
+ },
+ "seed": 0,
+ "joints": [
+  {
+   "joint": "shoulder_pan",
+   "params": {
+    "delay_frames": 2,
+    "kp": 1391.5864,
+    "damping": 71.6122,
+    "frictionloss": 13.3334,
+    "deadband": 0.4127,
+    "offset": -0.078
+   },
+   "train_rms_identified": 0.307,
+   "test_rms_ideal": 6.007,
+   "test_rms_default": 4.741,
+   "test_rms_identified": 0.278,
+   "reduction_vs_default": 0.941,
+   "reduction_vs_ideal": 0.954
+  },
+  {
+   "joint": "shoulder_lift",
+   "params": {
+    "delay_frames": 2,
+    "kp": 860.6806,
+    "damping": 45.3088,
+    "frictionloss": 17.3733,
+    "deadband": 0.3404,
+    "offset": 0.7058
+   },
+   "train_rms_identified": 0.781,
+   "test_rms_ideal": 4.591,
+   "test_rms_default": 3.423,
+   "test_rms_identified": 0.595,
+   "reduction_vs_default": 0.826,
+   "reduction_vs_ideal": 0.87
+  },
+  {
+   "joint": "elbow_flex",
+   "params": {
+    "delay_frames": 1,
+    "kp": 2000.0,
+    "damping": 178.2894,
+    "frictionloss": 14.7802,
+    "deadband": 2.5771,
+    "offset": 1.5316
+   },
+   "train_rms_identified": 1.368,
+   "test_rms_ideal": 4.308,
+   "test_rms_default": 3.223,
+   "test_rms_identified": 1.399,
+   "reduction_vs_default": 0.566,
+   "reduction_vs_ideal": 0.675
+  },
+  {
+   "joint": "wrist_flex",
+   "params": {
+    "delay_frames": 2,
+    "kp": 2000.0,
+    "damping": 101.6793,
+    "frictionloss": 20.0682,
+    "deadband": 0.2226,
+    "offset": 0.1065
+   },
+   "train_rms_identified": 0.356,
+   "test_rms_ideal": 2.749,
+   "test_rms_default": 2.009,
+   "test_rms_identified": 0.393,
+   "reduction_vs_default": 0.805,
+   "reduction_vs_ideal": 0.857
+  },
+  {
+   "joint": "wrist_roll",
+   "params": {
+    "delay_frames": 1,
+    "kp": 510.682,
+    "damping": 42.1366,
+    "frictionloss": 5.6647,
+    "deadband": 0.1839,
+    "offset": -0.1018
+   },
+   "train_rms_identified": 0.156,
+   "test_rms_ideal": 2.799,
+   "test_rms_default": 2.149,
+   "test_rms_identified": 0.211,
+   "reduction_vs_default": 0.902,
+   "reduction_vs_ideal": 0.925
+  },
+  {
+   "joint": "gripper",
+   "params": {
+    "delay_frames": 1,
+    "kp": 1859.2152,
+    "damping": 208.4122,
+    "frictionloss": 12.3259,
+    "deadband": 1.6748,
+    "offset": 1.3549
+   },
+   "train_rms_identified": 2.076,
+   "test_rms_ideal": 3.648,
+   "test_rms_default": 2.826,
+   "test_rms_identified": 2.007,
+   "reduction_vs_default": 0.29,
+   "reduction_vs_ideal": 0.45
+  }
+ ],
+ "gate": {
+  "threshold": 0.3,
+  "min_joints": 4,
+  "joints_passing": 5,
+  "passed": true
+ }
+}

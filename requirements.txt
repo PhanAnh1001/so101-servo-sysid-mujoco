@@ -1,0 +1,7 @@
+# Original run (2026-12-10) installed these unpinned on Python 3.11; exact versions were not recorded.
+# Tests were re-run with mujoco 4.1.0 and numpy 2.5.5.
+mujoco>=3.0
+numpy>=1.26
+pandas>=2.0
+pyarrow>=14.0
+pytest>=8.0
