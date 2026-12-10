@@ -133,6 +133,8 @@ Held-out RMS on episodes 40-79, normalised units, from [out/results_week2.json](
 
 **Verdict: STOP (2/6 joints pass).** The direction holds (MuJoCo better on every joint) but the size does not.
 
+![Week-2 held-out RMS per joint](out/week2.png)
+
 ### Identifiability: refits with other seeds and kp cap
 
 Week-1 refit with the same budget (128 + 10 x 128 candidates, 289-300 s each). Cells: held-out RMS on week-1
@@ -161,7 +163,8 @@ gain may come from extra free parameters rather than real servo dynamics.
   settings are unknown for both datasets.
 - Offset fit differs slightly: MuJoCo uses a grid (+-10 around the mean residual, step 0.2 then 0.01), the
   baseline uses the closed-form mean.
-- The week-2 plot is not included in this repository; `run_week2.sh` regenerates it as `out/week2.png`.
+- `out/week2.png` was regenerated from this repository with `week2.py gate`; the gate JSON matched
+  `out/results_week2.json` field by field except `elapsed_s`, and the 6 unit tests passed.
 
 ### Reproduce week 2
 
