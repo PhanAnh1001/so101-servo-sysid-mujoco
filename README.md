@@ -1,29 +1,65 @@
-# SO-101 servo identification in MuJoCo
+# SO-101 servo identification in MuJoCo: at 30 Hz, delay + offset is enough
 
-## Summary
+**From recorded LeRobot teleoperation data (no servo hardware), a per-joint MuJoCo servo model for the SO-101 (STS3215) cuts held-out tracking RMS by 57-94 % vs a default actuator on 5 of 6 joints. But a 2-parameter model, ~133 ms command delay (4 frames) plus calibration offset, already explains most of it: MuJoCo dynamics add only 6-14 % on a second dataset, and kp is not identifiable.** Simulation against recorded data, not a hardware acceptance test.
 
-- **Purpose:** identify a per-joint servo model for the SO-101 arm (Feetech STS3215 servos) from recorded
-  command/response pairs, load it into MuJoCo actuators, and measure the sim-to-real error on held-out episodes.
-  No servo hardware is needed: the leader arm position is the command and the follower arm position is the
-  response, both taken from a public LeRobot dataset.
-- **Main result (pre-registered gates, two datasets):** at 30 Hz, a **~133 ms command delay plus a per-joint
-  calibration offset is enough** to simulate the SO-101; identified MuJoCo dynamics add only **6-14 %** on top,
-  and **kp is not identifiable**.
-  - Week 1 (`lerobot/svla_so101_pickplace`): the identified model beats a hand-picked default actuator by
-    57-94 % RMS on 5 of 6 joints (gate: >= 30 % on >= 4/6, passes). Against a 2-parameter "delay 4 frames +
-    offset" baseline the dynamics only remove a further 7-20 %.
-  - Week 2 (`youliangtan/so101-table-cleanup`, another operator and task): week-1 parameters kept, only the
-    offset refit. MuJoCo beats delay+offset on 6/6 joints but by only 6.1-14.0 %, >= 10 % on 2/6 joints
-    (gate: >= 10 % on >= 4/6), so the pre-registered verdict is **STOP**.
-  - Refits with seeds 1-2 change kp by up to 5x with nearly unchanged held-out RMS; raising the kp cap to
-    10000 just moves the cap hit to `wrist_roll`.
-- **Limitations:** 30 Hz data; normalised units only (week-2 units inferred from the value range); absolute RMS
-  is 2-3x higher on the second dataset for both models and is unexplained (delay was not refit); one arm per
-  dataset; voltage and firmware settings unknown. Numbers are simulation against recorded data, not a hardware
-  acceptance test.
-- **Reproduce:** install `requirements.txt`, download the dataset at the pinned revision, run
-  `python run_sysid.py <data_dir> --out out/results.json` (about 7-11 min on 2 CPU cores); week 2 with
-  `sh run_week2.sh` (see below). Tests: `python -m pytest -q tests`.
+## Key results
+
+Held-out RMS, LeRobot normalised units (-100..100), lower is better.
+
+| Joint | Default actuator | Delay+offset (2 params) | Identified MuJoCo (6 params) |
+|---|---|---|---|
+| shoulder_pan | 4.741 | 0.345 | 0.278 |
+| shoulder_lift | 3.423 | 0.640 | 0.595 |
+| elbow_flex | 3.223 | 1.715 | 1.399 |
+| wrist_flex | 2.009 | 0.491 | 0.393 |
+| wrist_roll | 2.149 | 0.256 | 0.211 |
+| gripper | 2.826 | 2.443 | 2.007 |
+
+Dataset 1 `lerobot/svla_so101_pickplace`, train episodes 0-34, test 35-49 (3,996 frames). Sources: [out/results.json](out/results.json); delay+offset from [delay_offset_baseline.py](delay_offset_baseline.py) (not stored in JSON).
+
+Pre-registered gates:
+
+| Test | Gate | Outcome |
+|---|---|---|
+| Week 1: MuJoCo vs default actuator | >= 30 % on >= 4/6 joints | 57-94 % on 5/6, **pass** |
+| Week 2: transfer to `youliangtan/so101-table-cleanup` (other operator, task), only offset refit; MuJoCo vs delay+offset | >= 10 % on >= 4/6 joints | 6.1-14.0 %, 2/6, **STOP** |
+| Identifiability: refit with seeds 1-2 | - | kp changes up to 5x with nearly unchanged RMS |
+
+Takeaway for sim-to-real on hobby servo arms at 30 Hz: model the delay and the calibration offset first; do not read fitted kp or damping as physical constants.
+
+## What is new vs prior work
+
+- BAM, Better Actuator Models ([arXiv:2410.08650](https://arxiv.org/abs/2410.08650); [actuators page](https://bam.readthedocs.io/en/latest/actuators.html)) provides `feetech_sts3215` models but publishes no SO-101 sim-to-real error comparable to this one. No direct comparison was run: BAM needs radians, velocity, voltage, firmware kp and a load model that 30 Hz LeRobot datasets lack.
+- **Added here:** a held-out error benchmark on public SO-101 data with a strong 2-parameter baseline, a pre-registered transfer test on a second dataset, and a negative result (dynamics do not pay off at 30 Hz; kp unidentifiable).
+
+## Reproduce
+
+Python 3.11, `pip install -r requirements.txt huggingface_hub`, then:
+
+```sh
+huggingface-cli download lerobot/svla_so101_pickplace --repo-type dataset \
+  --revision f641879e22172be7e8161d5e6c1503c2d2feb657 --local-dir data/svla_so101_pickplace
+python run_sysid.py data/svla_so101_pickplace --out out/results.json   # about 7-11 min on 2 CPU cores
+python delay_offset_baseline.py data/svla_so101_pickplace
+```
+
+Week 2 (Docker, 2 CPUs, 3 GB, about 17 min): see [Reproduce week 2](#reproduce-week-2). Tests: `python -m pytest -q tests`. No GPU or robot needed.
+
+## Limitations
+
+- Simulation against recorded data only; 30 Hz cannot resolve dynamics above about 15 Hz.
+- Identifies the STS3215 closed position loop plus bus latency, not the bare motor; gravity and load lumped into an offset.
+- Normalised units only (week-2 units inferred from value range); voltage and firmware settings unknown.
+- One arm per dataset; absolute RMS is 2-3x higher on dataset 2 for both models, unexplained (delay not refit).
+- Gripper misses the 30 % gate, probably due to contact blocking (inference, not tested).
+
+## License and data
+
+Code and results: MIT ([LICENSE](LICENSE)). `lerobot/svla_so101_pickplace` is Apache-2.0; `youliangtan/so101-table-cleanup` used for evaluation only. Neither dataset is redistributed.
+
+## Details
+
+The sections below are the full write-up behind the summary above.
 
 ## Data and split
 
@@ -178,7 +214,7 @@ WEEK1_DATA=data/svla_so101_pickplace WEEK2_DATA=data/so101-table-cleanup sh run_
 The script runs the unit tests, `week2.py gate` (sanity check and transfer test), then three `week2.py refit`
 runs (seeds 1 and 2, and seed 0 with kp cap 10000).
 
-## Limitations
+## Limitations (details)
 
 - **Sample rate:** 30 Hz data cannot resolve dynamics above about 15 Hz; kp and damping are equivalent
   parameters at this time scale.
@@ -193,7 +229,7 @@ runs (seeds 1 and 2, and seed 0 with kp cap 10000).
 - **Single seed** (0). Two runs gave identical `out/results.json` (deterministic for seed 0).
 - **Baseline strength:** the default actuator is a weak baseline; compare against the delay+offset baseline.
 
-## Reproduce
+## Reproduce (full details)
 
 ```sh
 python -m venv .venv && . .venv/bin/activate
@@ -220,7 +256,7 @@ recorded. Tests were re-run with mujoco 4.1.0 and numpy 2.5.5.
     A comparison would need the arm's calibration file, an SO-101 MJCF with masses and the servo configuration
     used during recording. This is an inference from the BAM code and docs; no numbers were compared.
 
-## License
+## License (details)
 
 - Code and results: MIT, see [LICENSE](LICENSE).
 - Dataset `lerobot/svla_so101_pickplace`: Apache-2.0 (`cardData.license` from
